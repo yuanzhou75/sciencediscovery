@@ -216,7 +216,10 @@ export function NetworkSettings({ client, onConfirm, toast }: Props) {
   };
 
   return (
-    <>
+    // One root for the page's density rules (#1639): spacing between modules,
+    // hairlines inside one, and a selector that is not a card. Scoped here so
+    // every other settings page keeps its own layout.
+    <div className="settings-sandbox">
       {/* [mac-direct] The opt-in block above the network rows — see the
           component's own notes for the ordering rationale. Outside the
           LoadGate: it polls the shell bridge, not the service. */}
@@ -292,6 +295,6 @@ export function NetworkSettings({ client, onConfirm, toast }: Props) {
           </>
         )}
       </LoadGate>
-    </>
+    </div>
   );
 }
