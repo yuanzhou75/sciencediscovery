@@ -429,3 +429,25 @@ test("the panel explains a queued stop with its bound and the round", async () =
   assert.equal(text.includes(t.pending.pause(250, 1, 3)), false, "the queued end is not reported as a pause");
   panel.unmount();
 });
+
+test("the panel goes full screen and comes back, staying mounted", async () => {
+  const api = fakeClient();
+  let panel!: ReactTestRenderer;
+  await act(async () => { panel = create(React.createElement(IdeaResearchPanel, { client: api, sessionId: "s1", researchId: "research-1" })); });
+  await act(async () => { await flush(); });
+
+  const section = () => panel.root.findAll((node) => typeof node.type === "string" && String(node.props?.className ?? "").startsWith("idea-panel"))[0]!;
+  const control = () => panel.root.findAll((node) => node.type === "button" && node.props["aria-pressed"] !== undefined)[0]!;
+
+  assert.equal(control().props["aria-pressed"], false, "it starts in the column");
+  assert.equal(String(section().props.className).includes("is-fullscreen"), false);
+
+  await act(async () => { control().props.onClick(); });
+  assert.equal(control().props["aria-pressed"], true, "the control reports the mode");
+  assert.match(String(section().props.className), /is-fullscreen/u, "and the column takes the mode");
+
+  await act(async () => { control().props.onClick(); });
+  assert.equal(control().props["aria-pressed"], false, "and it steps back out");
+  assert.equal(String(section().props.className).includes("is-fullscreen"), false);
+  panel.unmount();
+});

@@ -462,3 +462,32 @@
   margin: 0;
   padding-left: 16px;
 }
+
+/* Full screen is this column escaping the shell, the way the Evolve detail and
+ * the structure viewer do. It stays mounted, so the tree, the selected node and
+ * the scroll position are the ones the reader left (#1645). */
+.idea-panel.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 390;
+  background: var(--surface);
+}
+
+/* The column is hidden below the shell's narrow-window breakpoint, and its host
+ * would take the full-screen sheet with it. The mode is the sheet, not the
+ * column, so lay the host over the window while it is open. */
+.workspace-panel:has(.idea-panel.is-fullscreen) {
+  display: flex !important;
+  position: fixed;
+  inset: 0;
+  z-index: 389;
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+
+.idea-panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
