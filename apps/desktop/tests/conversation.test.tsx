@@ -26,6 +26,7 @@ import type { IdeaResearchView } from "@sciencediscovery/schema";
 import { IdeaResearchCards } from "../src/views/idea/IdeaResearchCard.js";
 import { emptyRunStream, type RunStreamState } from "../src/run-stream/model.js";
 import type { RunReplay } from "../src/run-stream/replay.js";
+import { evolveCommand } from "../src/evolve/command.js";
 import { Conversation } from "../src/views/Conversation.js";
 
 const client = new Proxy({} as ApiClient, {
@@ -805,4 +806,17 @@ test("a wake after an interrupted run says why the second run exists and keeps t
   assert.match(markup, /不会重跑上一轮的任务/);
   // The model-facing prompt stays out of the transcript.
   assert.doesNotMatch(markup, /Execution notifications/);
+});
+
+test("an evolve command's user turn prints the goal, not the flags the dialog collected", () => {
+  const sent = evolveCommand("puct", "提升薄膜通量并保持选择性", "auto", true);
+  const markup = render({ detail: detail([message("question-a", "user", sent)]) });
+  assert.doesNotMatch(markup, /--allow-direct/u, "the reader is not shown the agent's flag");
+  assert.doesNotMatch(markup, /--no-confirm/u, "nor the pause switch");
+  assert.doesNotMatch(markup, /--algorithm/u, "nor the search flag");
+  assert.match(markup, /\/evolve-design/u, "the command itself stays");
+  assert.match(markup, /提升薄膜通量并保持选择性/u, "and so does the goal");
+  // The message is untouched: what a client sends, and what the API stored, is
+  // still the full command. Only the row's rendering changed.
+  assert.equal(sent.includes("--allow-direct"), true, "the sent text keeps its flags");
 });

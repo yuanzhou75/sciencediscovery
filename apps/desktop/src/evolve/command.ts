@@ -56,6 +56,20 @@ function afterCommand(text: string): string {
   return text.trim().slice(EVOLVE_COMMAND.length);
 }
 
+/** What a `/evolve-design` message reads as in the transcript.
+ *
+ *  The flags are for the agent, not for the reader: they are what the setup
+ *  dialog collected. The transcript keeps the message exactly as it was sent —
+ *  the back end still reads the flags — but the row prints the command and the
+ *  goal as the person wrote them. Anything that is not an evolve command is
+ *  returned untouched, so ordinary text and other slash commands are unaffected.
+ */
+export function evolveCommandDisplayText(text: string): string {
+  if (!isEvolveCommand(text)) return text;
+  const goal = afterCommand(text).slice(leadingFlags(text).length).trim();
+  return goal === "" ? EVOLVE_COMMAND : `${EVOLVE_COMMAND} ${goal}`;
+}
+
 /** The command's own flags: its leading run, before the goal. */
 function leadingFlags(text: string): string {
   return afterCommand(text).match(LEADING_FLAGS)?.[0] ?? "";

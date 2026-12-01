@@ -24,6 +24,7 @@ import {
   evolveCommand,
   evolveCommandAlgorithm,
   evolveCommandCheckpointMode,
+  evolveCommandDisplayText,
   evolveCommandGoal,
   evolveDraftTask,
   isEvolveCommand,
@@ -432,4 +433,29 @@ test("context folding keeps the changed rows and their neighbours", () => {
     folded.rows.map((row) => row.text),
     ["line 9", "line 10", "line ten", "line 11"],
   );
+});
+
+test("the transcript form of an evolve command drops the flags and keeps command and goal", () => {
+  const sent = evolveCommand("puct", "提升薄膜通量并保持选择性", "auto", true);
+  assert.match(sent, /--algorithm puct/u);
+  assert.match(sent, /--no-confirm/u);
+  assert.match(sent, /--allow-direct/u);
+  assert.equal(evolveCommandDisplayText(sent), "/evolve-design 提升薄膜通量并保持选择性");
+
+  assert.equal(evolveCommandDisplayText("/evolve-design"), "/evolve-design");
+
+  // A goal that itself begins with a flag is introduced by a line break, and the
+  // break is what ends the flags: the goal keeps its own text.
+  const flagged = evolveCommand("puct", "--dry-run 先算一遍");
+  assert.equal(evolveCommandDisplayText(flagged), "/evolve-design --dry-run 先算一遍");
+
+  // Anything that is not this command keeps every character.
+  assert.equal(evolveCommandDisplayText("帮我看看 --allow-direct 是什么意思"), "帮我看看 --allow-direct 是什么意思");
+  assert.equal(evolveCommandDisplayText("/evolve 别的命令"), "/evolve 别的命令");
+  assert.equal(evolveCommandDisplayText(""), "");
+});
+
+test("a multi-line goal keeps its lines in the transcript form", () => {
+  const sent = evolveCommand("puct", "第一行目标\n第二行约束");
+  assert.equal(evolveCommandDisplayText(sent), "/evolve-design 第一行目标\n第二行约束");
 });
