@@ -27,7 +27,7 @@
  * still what designs the run.
  */
 
-import type { EvolveAlgorithm, EvolveCheckpointMode } from "@sciencediscovery/schema";
+import { withoutEvolveDirection, type EvolveAlgorithm, type EvolveCheckpointMode } from "@sciencediscovery/schema";
 
 export const EVOLVE_COMMAND = "/evolve-design";
 
@@ -66,7 +66,12 @@ function afterCommand(text: string): string {
  */
 export function evolveCommandDisplayText(text: string): string {
   if (!isEvolveCommand(text)) return text;
-  const goal = afterCommand(text).slice(leadingFlags(text).length).trim();
+  // The dialog appends the direction it collected (自定义演进参数) to the message
+  // the agent reads. That fenced block is input, not something the person wrote,
+  // so the row prints the command and the goal without it. Only a block the
+  // schema can parse is removed — the message itself is never touched (#1704).
+  const visible = withoutEvolveDirection(text);
+  const goal = afterCommand(visible).slice(leadingFlags(visible).length).trim();
   return goal === "" ? EVOLVE_COMMAND : `${EVOLVE_COMMAND} ${goal}`;
 }
 

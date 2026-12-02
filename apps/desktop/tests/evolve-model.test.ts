@@ -16,7 +16,7 @@ import { createTest } from "../../../test/support/tagged/compat.mjs";
 const { test } = createTest(import.meta.url, { tags: ["category:ut", "os:linux", "arch:amd64", "arch:arm64"] });
 import assert from "node:assert/strict";
 
-import type { EvolveEventRecord, EvolveRun } from "@sciencediscovery/schema";
+import { appendEvolveDirection, type EvolveEventRecord, type EvolveRun } from "@sciencediscovery/schema";
 
 import type { RunStreamEvent } from "../src/api/types.js";
 import {
@@ -458,4 +458,26 @@ test("the transcript form of an evolve command drops the flags and keeps command
 test("a multi-line goal keeps its lines in the transcript form", () => {
   const sent = evolveCommand("puct", "第一行目标\n第二行约束");
   assert.equal(evolveCommandDisplayText(sent), "/evolve-design 第一行目标\n第二行约束");
+});
+
+test("a custom-scope send shows its goal, not the direction block the dialog appended", () => {
+  // #1704: with 自定义演进参数 on, the dialog sends `appendEvolveDirection(...)`,
+  // so the message the agent reads carries a fenced JSON block. The row must
+  // print what the person wrote; the block is input for the search.
+  const direction = { baseline: JSON.stringify({ window: 8, capacity: 32 }), editable: ["window"] };
+  const sent = appendEvolveDirection(
+    "/evolve-design --algorithm openevolve --no-confirm --allow-direct 让压缩比更高，且完全无损",
+    direction,
+  );
+  const shown = evolveCommandDisplayText(sent);
+  assert.equal(shown, "/evolve-design 让压缩比更高，且完全无损");
+  assert.doesNotMatch(shown, /evolve-input|baseline|window/u);
+  // The message itself is untouched: the back end still reads the block.
+  assert.match(sent, /```evolve-input/u);
+  assert.match(sent, /"baseline"/u);
+});
+
+test("a block the schema cannot parse is left alone rather than dropped", () => {
+  const broken = "/evolve-design 保持选择性\n\n```evolve-input\n{not json}\n```";
+  assert.match(evolveCommandDisplayText(broken), /evolve-input/u);
 });

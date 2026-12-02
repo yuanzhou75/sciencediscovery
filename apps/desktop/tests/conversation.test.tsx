@@ -19,6 +19,7 @@ import assert from "node:assert/strict";
 // scope even though the app itself uses the automatic one.
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { appendEvolveDirection } from "@sciencediscovery/schema";
 
 import type { ApiClient } from "../src/api/client.js";
 import type { ChatMessage, SessionDetail, WorkspaceFile } from "../src/api/types.js";
@@ -819,4 +820,20 @@ test("an evolve command's user turn prints the goal, not the flags the dialog co
   // The message is untouched: what a client sends, and what the API stored, is
   // still the full command. Only the row's rendering changed.
   assert.equal(sent.includes("--allow-direct"), true, "the sent text keeps its flags");
+});
+
+test("a custom-scope evolve message draws the command and the goal, not its payload", () => {
+  // #1704: the dialog appends `evolve-input` when 自定义演进参数 is on. The row is
+  // where the reader meets their own turn, so the block must not be printed —
+  // and the raw content must stay what the back end reads.
+  const direction = { baseline: JSON.stringify({ window: 8, capacity: 32 }), editable: ["window"] };
+  const sent = appendEvolveDirection(
+    "/evolve-design --algorithm openevolve --no-confirm --allow-direct 让压缩比更高，且完全无损",
+    direction,
+  );
+  const markup = render({ messages: [message("m1", "user", sent)] });
+  assert.ok(markup.includes("/evolve-design 让压缩比更高"), "the command and the goal are drawn");
+  assert.ok(!markup.includes("evolve-input"), "the fence is not drawn");
+  assert.ok(!markup.includes("baseline"), "nor the field names");
+  assert.match(sent, /```evolve-input/u, "while the message keeps its payload");
 });
