@@ -831,7 +831,7 @@ test("a custom-scope evolve message draws the command and the goal, not its payl
     "/evolve-design --algorithm openevolve --no-confirm --allow-direct 让压缩比更高，且完全无损",
     direction,
   );
-  const markup = render({ messages: [message("m1", "user", sent)] });
+  const markup = render({ detail: detail([message("m1", "user", sent)]) });
   assert.ok(markup.includes("/evolve-design 让压缩比更高"), "the command and the goal are drawn");
   assert.ok(!markup.includes("evolve-input"), "the fence is not drawn");
   assert.ok(!markup.includes("baseline"), "nor the field names");
