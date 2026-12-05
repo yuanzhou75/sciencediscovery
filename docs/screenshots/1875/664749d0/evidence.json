@@ -1,0 +1,90 @@
+[
+  {
+    "mode": "before",
+    "lang": "zh",
+    "probe": {
+      "title": "搜索",
+      "ariaLabel": "搜索",
+      "keyshortcuts": "",
+      "sidebarTitle": "科研会话",
+      "images": [
+        true
+      ],
+      "unmodelled": []
+    },
+    "axText": {
+      "role": "button",
+      "name": "搜索",
+      "keyshortcuts": "",
+      "description": "搜索"
+    },
+    "file": "sidebar-search-zh-before.png",
+    "bytes": 274751
+  },
+  {
+    "mode": "before",
+    "lang": "en",
+    "probe": {
+      "title": "Search",
+      "ariaLabel": "Search",
+      "keyshortcuts": "",
+      "sidebarTitle": "Research sessions",
+      "images": [
+        true
+      ],
+      "unmodelled": []
+    },
+    "axText": {
+      "role": "button",
+      "name": "Search",
+      "keyshortcuts": "",
+      "description": "Search"
+    },
+    "file": "sidebar-search-en-before.png",
+    "bytes": 271005
+  },
+  {
+    "mode": "after",
+    "lang": "zh",
+    "probe": {
+      "title": "搜索（Ctrl+K）",
+      "ariaLabel": "搜索",
+      "keyshortcuts": "Control+K Meta+K",
+      "sidebarTitle": "科研会话",
+      "images": [
+        true
+      ],
+      "unmodelled": []
+    },
+    "axText": {
+      "role": "button",
+      "name": "搜索",
+      "keyshortcuts": "Control+K Meta+K",
+      "description": "搜索（Ctrl+K）"
+    },
+    "file": "sidebar-search-zh-after.png",
+    "bytes": 274751
+  },
+  {
+    "mode": "after",
+    "lang": "en",
+    "probe": {
+      "title": "Search (Ctrl+K)",
+      "ariaLabel": "Search",
+      "keyshortcuts": "Control+K Meta+K",
+      "sidebarTitle": "Research sessions",
+      "images": [
+        true
+      ],
+      "unmodelled": []
+    },
+    "axText": {
+      "role": "button",
+      "name": "Search",
+      "keyshortcuts": "Control+K Meta+K",
+      "description": "Search (Ctrl+K)"
+    },
+    "file": "sidebar-search-en-after.png",
+    "bytes": 271005
+  }
+]
