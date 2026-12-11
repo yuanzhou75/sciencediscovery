@@ -2513,7 +2513,8 @@ export const EN: Text = {
           `“${name}” can no longer be dispatched to. Results already produced are unaffected.`,
       },
       proxies: {
-        defaultHeading: "Global default",
+        defaultHeading: "Global settings",
+        current: "Current",
         default: "Default policy",
         defaultHint: "Used by modules without a separate proxy policy.",
         serversHeading: "Proxy servers",
@@ -2695,6 +2696,7 @@ export const EN: Text = {
         },
         proxy: {
           noProxy: "Bypass proxy",
+          addBypass: "Add website",
           noProxyHint: "Separate hosts or domains with commas, e.g. localhost,.example.com. Leave blank to use the backend's NO_PROXY.",
           scope: "Proxy settings apply on the backend host.",
           swarmNote: "JiuwenSwarm search and webpage reading use separate network settings and are unaffected here.",
