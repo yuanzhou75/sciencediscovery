@@ -141,17 +141,11 @@ describe("the settings rows that keep their explanation painted", () => {
     assert.equal(byFile("SandboxDirectSettings.tsx").length, 5, "the sandbox block's visible rows changed");
     assert.equal(byFile("WebSearchSettings.tsx").length, 2, "the web-search block's visible rows changed");
     assert.equal(byFile("IdeaTreeOverrideDialog.tsx").length, 5, "the override card's visible rows changed");
-    // The network-proxy page (#2425) added three always-visible rows and the
-    // allowance is this list, so 12 became 15: the default policy row carries
-    // its scope sentence (`hint={extra.scope}`), the bypass row carries the
-    // address rule (`hint={text.noProxyHint}`), and each module row shows its
-    // module id (`hint={id}`). The server rows lost theirs — the address moved
-    // to the row's second line instead of a hint — which is the one row that
-    // left the hinted set below.
-    // 12 → 15 for the network-proxy page (#2425): the default policy row carries
-    // its scope sentence (`hint={extra.scope}`), the bypass row carries the
-    // address rule (`hint={text.noProxyHint}`), and each module row shows its
-    // module id (`hint={id}`).
+    // Net for the network-proxy page (#2425): the merge base already had all
+    // three of these rows hinted, so this page only flips them from behind the
+    // mark to painted — the default policy row (`hint={extra.scope}`), the
+    // bypass row (`hint={text.noProxyHint}`) and each module row (`hint={id}`).
+    // That is 12 + 3 = 15; no row was added or removed here.
     assert.equal(visible.length, 15, `the always-visible allowance changed: ${visible.map((row) => row.tag).join(" ; ")}`);
   });
 
@@ -166,10 +160,12 @@ describe("the settings rows that keep their explanation painted", () => {
     // inactive state. Its reader row keeps its line painted when the stored
     // choice cannot run (a prerequisite) and when DeepSeek fetch costs money
     // (the answer to "why is this different"), so it counts as a visible row.
-    // The Hyperbot connection and external-environment settings add hidden hints. The 12
+    // The Hyperbot connection and external-environment settings add hidden hints. The 15
     // above stay painted; the rest must not.
-    // The network-proxy page (#2425) paints three rows the merge base already
-    // hinted and drops the proxy-server row's hint: 52 − 1 = 51 rows, 40 − 4 = 36 hidden.
+    // The network-proxy page (#2425) paints three rows that the merge base already
+    // hinted (the default policy's scope sentence, the bypass rule, each module's id)
+    // and drops the proxy-server row's hint with its address moving to the row's second
+    // line. Net for this branch: 52 − 1 = 51 rows and 40 − 4 = 36 hidden.
     assert.equal(rows.length, 51, "a Row gained or lost a hint");
     const hidden = rows.filter((row) => !VISIBLE(row.tag));
     assert.equal(hidden.length, 36, "a hint escaped the mark without joining the allowance");
