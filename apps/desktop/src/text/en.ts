@@ -2514,7 +2514,6 @@ export const EN: Text = {
       },
       proxies: {
         defaultHeading: "Global settings",
-        current: "Current",
         default: "Default policy",
         defaultHint: "Used by modules without a separate proxy policy.",
         serversHeading: "Proxy servers",
