@@ -63,12 +63,13 @@ async function copyText(text: string): Promise<boolean> {
 
 /** The copy action is the same glyph in every place it appears; the row keeps
  *  its word in the accessible name and title, so the icon never removes it. */
-function CopyIcon() {
+function CopyIcon({ state }: { state?: "ok" | "failed" }) {
   return (
     <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round"
       strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24" width="14">
-      <rect height="12" rx="2" width="11" x="8" y="9" />
-      <path d="M16 5H6a2 2 0 0 0-2 2v9" />
+      {state === "ok" ? <path d="m5 12.5 4.5 4.5L19 7" />
+        : state === "failed" ? <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>
+          : <><rect height="12" rx="2" width="11" x="8" y="9" /><path d="M16 5H6a2 2 0 0 0-2 2v9" /></>}
     </svg>
   );
 }
@@ -135,14 +136,14 @@ export function AboutSettingsView({
       <div className="about-value">
         <span>{value}</span>
         <button
-          aria-label={t.copyRow(title)}
+          aria-label={copied?.key === key ? `${t.copyRow(title)} ${label(key)}` : t.copyRow(title)}
           className="about-copy"
           disabled={empty}
           onClick={() => void copy(key, value)}
           title={label(key)}
           type="button"
         >
-          <CopyIcon />
+          <CopyIcon state={copied?.key === key ? (copied.ok ? "ok" : "failed") : undefined} />
         </button>
       </div>
     </Row>
@@ -172,7 +173,7 @@ export function AboutSettingsView({
             title={summaryLabel}
             type="button"
           >
-            <CopyIcon />
+            <CopyIcon state={copied?.key === "summary" ? (copied.ok ? "ok" : "failed") : undefined} />
           </button>
         )}
         heading={t.heading}

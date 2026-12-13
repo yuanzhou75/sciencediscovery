@@ -37,11 +37,17 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.about-copy:hover,
+.about-copy:hover {
+  background: var(--surface-hover);
+  color: var(--text-heading);
+}
+/* Keyboard focus keeps a real ring: the hover surface alone is ~1.1:1 on this
+   panel, which is not a visible indicator. */
 .about-copy:focus-visible {
   background: var(--surface-hover);
   color: var(--text-heading);
-  outline: none;
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 .about-copy:disabled {
   cursor: not-allowed;
