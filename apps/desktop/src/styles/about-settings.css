@@ -21,21 +21,25 @@
 .about-value > a:focus-visible {
   text-decoration: underline;
 }
+/* The action is an icon (#2401 alignment): its word lives in the accessible
+   name and title, so nothing is lost when the label is not painted. */
 .about-copy {
+  display: inline-flex;
   flex: 0 0 auto;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
   cursor: pointer;
-  font: inherit;
-  font-size: 11px;
-  line-height: 1;
-  padding: 5px 8px;
 }
 .about-copy:hover,
 .about-copy:focus-visible {
-  border-color: var(--primary);
+  background: var(--surface-hover);
   color: var(--text-heading);
   outline: none;
 }

@@ -126,7 +126,7 @@ test("without a shell identity the page says so instead of inventing a version",
   assert.ok(!markup.includes("0.0.0"));
   // There is nothing to copy, so the summary control is disabled rather than
   // producing a line full of placeholders.
-  assert.match(markup, /<button[^>]*disabled=""[^>]*>[^<]*复制版本信息/);
+  assert.match(markup, /<button[^>]*aria-label="复制版本信息"[^>]*disabled=""/);
 });
 
 test("/health's build is shown when no shell hosts the page, and names that source", () => {
@@ -207,7 +207,7 @@ test("each row and the summary line copy their own text", async () => {
   assert.deepEqual(written.at(-1), "win32");
 
   const summary = renderer.root.findAllByType("button")
-    .find((candidate) => candidate.children.includes(t().copySummary));
+    .find((candidate) => candidate.props["aria-label"] === t().copySummary);
   assert.ok(summary, "the one-click version summary is missing");
   await act(async () => { summary.props.onClick(); });
   await flush();

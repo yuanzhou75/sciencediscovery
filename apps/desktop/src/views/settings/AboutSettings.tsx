@@ -61,6 +61,18 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** The copy action is the same glyph in every place it appears; the row keeps
+ *  its word in the accessible name and title, so the icon never removes it. */
+function CopyIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round"
+      strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24" width="14">
+      <rect height="12" rx="2" width="11" x="8" y="9" />
+      <path d="M16 5H6a2 2 0 0 0-2 2v9" />
+    </svg>
+  );
+}
+
 export function AboutSettings({ client }: { client: ApiClient }) {
   const state = useBuildIdentity(client);
   return (
@@ -127,9 +139,10 @@ export function AboutSettingsView({
           className="about-copy"
           disabled={empty}
           onClick={() => void copy(key, value)}
+          title={label(key)}
           type="button"
         >
-          {label(key)}
+          <CopyIcon />
         </button>
       </div>
     </Row>
@@ -152,12 +165,14 @@ export function AboutSettingsView({
         className="is-row-panel"
         actions={(
           <button
-            className="secondary-button"
+            aria-label={t.copySummary}
+            className="about-copy"
             disabled={empty}
             onClick={() => void copy("summary", summary)}
+            title={summaryLabel}
             type="button"
           >
-            {summaryLabel}
+            <CopyIcon />
           </button>
         )}
         heading={t.heading}
