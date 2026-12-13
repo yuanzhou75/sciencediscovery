@@ -720,3 +720,37 @@
   .config-panel.is-nav-collapsed { grid-template-rows: minmax(0, 1fr); }
   .config-panel.is-nav-collapsed .settings-group-detail { padding-inline: 24px; }
 }
+
+/* #2401: one group is one light panel, not one card per row. The rows are the
+   section's direct children, so the surface is drawn by the rows themselves:
+   consecutive rows share it and are separated by a hairline, and only the
+   group's outer corners are rounded. Scoped with `>` so rows inside a
+   `.settings-card` keep their in-card lines, and the proxy page's
+   `.proxy-card` rows are untouched. */
+.settings-group-detail .settings-section {
+  margin: 0 0 16px;
+}
+
+.settings-group-detail .settings-section > .settings-row {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-subtle);
+}
+
+.settings-group-detail .settings-section > .settings-row:first-of-type {
+  border-radius: 6px 6px 0 0;
+}
+
+.settings-group-detail .settings-section > .settings-row:last-of-type {
+  border-radius: 0 0 6px 6px;
+}
+
+.settings-group-detail .settings-section > .settings-row:only-of-type {
+  border-radius: 6px;
+}
+
+.settings-group-detail .settings-section > .settings-row + .settings-row {
+  border-top: 1px solid #ededed;
+}
