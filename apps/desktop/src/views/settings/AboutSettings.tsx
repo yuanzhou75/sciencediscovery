@@ -185,13 +185,16 @@ export function AboutSettingsView({
               <a href={url} rel="noreferrer" target="_blank">{short}</a>
             )}
             <button
-              aria-label={t.copyRow(t.repoCommit)}
+              aria-label={copied?.key === "repoCommit"
+                ? `${t.copyRow(t.repoCommit)} ${label("repoCommit")}`
+                : t.copyRow(t.repoCommit)}
               className="about-copy"
               disabled={empty || commit === null}
               onClick={() => void copy("repoCommit", short ?? t.unknown)}
+              title={label("repoCommit")}
               type="button"
             >
-              {label("repoCommit")}
+              <CopyIcon state={copied?.key === "repoCommit" ? (copied.ok ? "ok" : "failed") : undefined} />
             </button>
           </div>
         </Row>
