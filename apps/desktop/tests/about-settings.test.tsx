@@ -106,6 +106,26 @@ test("the shell's identity fills every row, with a real commit link and UTC text
   assert.ok(markup.includes(t().shellSource));
 });
 
+test("every about copy control is the same icon button, the commit row included (#2401)", () => {
+  const markup = renderToStaticMarkup(
+    <AboutSettingsView identity={FULL} loading={false} source="shell" />,
+  );
+  const controls = markup.split("<button")
+    .filter((chunk) => chunk.includes('class="about-copy"'))
+    .map((chunk) => chunk.slice(0, chunk.indexOf("</button>")));
+  assert.ok(controls.length >= 4, "the rows and the summary each offer a copy control");
+  for (const chunk of controls) {
+    const tag = chunk.slice(0, chunk.indexOf(">"));
+    assert.ok(chunk.includes("<svg"), `${tag} paints the shared copy glyph, not a word`);
+    assert.ok(!/>[^<]*复制</u.test(chunk), `${tag} does not fall back to visible text`);
+  }
+  // The commit row is the one that used to be hand-written; its accessible name
+  // and title still say 复制构建提交, and its glyph is present like the others.
+  const commit = controls.find((chunk) => chunk.includes(t().copyRow(t().repoCommit)));
+  assert.ok(commit, "the commit row keeps its own name");
+  assert.ok(commit!.includes("<svg"));
+});
+
 test("a payload whose commit is unknown paints text, never a dead GitHub link", () => {
   const markup = renderToStaticMarkup(
     <AboutSettingsView identity={{ appVersion: "0.4.0", repoCommit: "unknown" }} loading={false} source="shell" />,
