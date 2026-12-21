@@ -129,6 +129,15 @@ describe("the settings rows that keep their explanation painted", () => {
     assert.equal(prerequisite.length, 1, "the missing-key prerequisite is no longer visible");
     assert.match(prerequisite[0].tag, /\bhintVisible\b/u, "the missing-key prerequisite lost its explicit flag");
 
+    // 设置 › 科学记忆 (#2688): the user asked for the switch's explanation to be
+    // the same always-visible grey subtitle that 设置 › 研究思路树 rows use,
+    // instead of hiding behind the "!" mark. This row is deliberately added to
+    // the always-visible allowance with an explicit flag.
+    const memory = visible.filter((row) => row.file.endsWith("/MemorySettings.tsx")
+      && row.tag.includes("hint={text.enabledHint}") && row.tag.includes("title={text.enabled}"));
+    assert.equal(memory.length, 1, "the science-memory switch hint is no longer always visible");
+    assert.match(memory[0].tag, /\bhintVisible\b/u, "the science-memory switch hint lost its explicit flag");
+
     // IdeaTreeOverrideDialog now renders its custom stacked form layout rather
     // than `<Row>` elements, and IdeaTreeSettings renders unified panel rows
     // directly with always-visible subtitles per the Idea Tree design handoff.
@@ -152,7 +161,9 @@ describe("the settings rows that keep their explanation painted", () => {
     // bypass row (`hint={text.noProxyHint}`) and each module row (`hint={id}`).
     // The merge base's 7 always-visible rows become 10; no row was added or
     // removed here.
-    assert.equal(visible.length, 10, `the always-visible allowance changed: ${visible.map((row) => row.tag).join(" ; ")}`);
+    // #2688 deliberately adds 设置 › 科学记忆「启用科学记忆」 to the allowance so
+    // its existing explanation reads as a normal subtitle under the title.
+    assert.equal(visible.length, 11, `the always-visible allowance changed: ${visible.map((row) => row.tag).join(" ; ")}`);
   });
 
   it("leaves every other hinted row behind the mark", () => {
@@ -168,8 +179,10 @@ describe("the settings rows that keep their explanation painted", () => {
     // The network-proxy page (#2425) paints three rows the merge base already
     // hinted and drops the proxy-server row's hint: 37 − 1 = 36 rows, and
     // 30 − 3 painted − 1 dropped = 26 hidden.
+    // 设置 › 科学记忆 (#2688) keeps its one hinted row and marks it visible:
+    // still 36 rows, and 26 − 1 = 25 hidden.
     assert.equal(rows.length, 36, "a Row gained or lost a hint");
     const hidden = rows.filter((row) => !VISIBLE(row.tag));
-    assert.equal(hidden.length, 26, "a hint escaped the mark without joining the allowance");
+    assert.equal(hidden.length, 25, "a hint escaped the mark without joining the allowance");
   });
 });
