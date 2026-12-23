@@ -39,6 +39,7 @@ import { resolveEnvironmentInstallRequest } from "../environment-sources.js";
 import type { AgentPermissionRuntime } from "@sciencediscovery/governance";
 import { createSandboxNetworkConsent } from "./sandbox-network-consent.js";
 import { createDirectoryConsent } from "./directory-consent.js";
+import { permissionEpochForRunner } from "./local-context-mounts.js";
 import { syncScientificEnvironmentCatalog } from "../scientific-environment-catalog.js";
 import { readPreparedSkillBundle, readPreparedSkillManifest } from "../skill-sandbox.js";
 import { ScheduleError } from "../schedule/errors.js";
@@ -547,9 +548,12 @@ export function createWorkspaceExecutionBindings(
       // blocked/denied shell card never burns a one-use mount authorization.
       // The mounts ride the epoch, not the request: the derived epoch is the
       // standing snapshot the Runner validates and binds.
-      const permissionEpoch = environment?.directoryAuthorizationId !== undefined
-        ? await directoryConsent.consume(environment.directoryAuthorizationId, target.runnerId, signal)
-        : await networkConsent.consume(environment?.networkAuthorizationId, target.runnerId, signal);
+      const permissionEpoch = permissionEpochForRunner(
+        environment?.directoryAuthorizationId !== undefined
+          ? await directoryConsent.consume(environment.directoryAuthorizationId, target.runnerId, signal)
+          : await networkConsent.consume(environment?.networkAuthorizationId, target.runnerId, signal),
+        target.runnerId,
+      );
       return { prepared: {
         agentId: options.agentId,
         code,
@@ -723,7 +727,7 @@ export function createWorkspaceExecutionBindings(
           executionId: id, dispatch, completionStatus, executionTimeoutMs: options.executionTimeoutMs,
           maxOutputBytes: options.maxOutputBytes, maxWorkspaceBytes: options.maxWorkspaceBytes,
           artifactPathPrefix: options.artifactPathPrefix, parentSubagentId: options.parentSubagentId, explicitHandoff: options.explicitHandoff,
-          permissionEpoch: options.permission.getEpoch(), runnerId: ticket.runnerId, runnerClient: resolveExecutionTarget(ticket.runnerId).runnerClient,
+          permissionEpoch: permissionEpochForRunner(options.permission.getEpoch(), ticket.runnerId), runnerId: ticket.runnerId, runnerClient: resolveExecutionTarget(ticket.runnerId).runnerClient,
           ...(ticket.runnerWorkspaceKey ? { runnerWorkspaceKey: ticket.runnerWorkspaceKey } : {}),
           ...(resolveExecutionTarget(ticket.runnerId).remoteHostAlias ? { remoteHostAlias: resolveExecutionTarget(ticket.runnerId).remoteHostAlias } : {}),
           sessionId: options.sessionId, toolCallId, turnId: options.executionId, workspaceRoot: ticket.workspaceRoot,
@@ -975,7 +979,7 @@ export function createWorkspaceExecutionBindings(
         kernelIdleTimeoutMs: options.kernelIdleTimeoutMs,
         maxOutputBytes: options.maxOutputBytes,
         maxWorkspaceBytes: options.maxWorkspaceBytes,
-        permissionEpoch: options.permission.getEpoch(),
+        permissionEpoch: permissionEpochForRunner(options.permission.getEpoch(), target.runnerId),
         ...(options.readOnlyWorkspaceRoot ? { readOnlyWorkspaceRoot: options.readOnlyWorkspaceRoot } : {}),
         ...(target.skillPackagesRoot ? { skillPackagesRoot: target.skillPackagesRoot } : {}),
         runnerId: target.runnerId,
@@ -1171,7 +1175,7 @@ export function createWorkspaceExecutionBindings(
           maxWorkspaceBytes: options.maxWorkspaceBytes,
           kernelMode,
           language,
-          permissionEpoch: options.permission.getEpoch(),
+          permissionEpoch: permissionEpochForRunner(options.permission.getEpoch(), target.runnerId),
           ...(options.readOnlyWorkspaceRoot ? { readOnlyWorkspaceRoot: options.readOnlyWorkspaceRoot } : {}),
           ...(target.skillPackagesRoot ? { skillPackagesRoot: target.skillPackagesRoot } : {}),
           runnerId: target.runnerId,

@@ -114,6 +114,7 @@ import type {
   PermissionAuthorizationSource,
   PermissionDecision,
   PermissionDescription,
+  PermissionDirectoryMount,
   PermissionEpoch,
   PermissionGrant,
   PermissionGrantScope,
@@ -205,6 +206,7 @@ import {
   REVIEWER_SPECIALIST_LEVELS,
   REVIEWER_FEEDBACK_POLICIES,
   SKILL_SELECTION_FIELDS,
+  epochDirectoryMounts,
   epochSandboxNetworkAccess,
   UNTITLED_SESSION_TITLE,
   createLocalSessionTitle,
@@ -3481,6 +3483,7 @@ export class SessionStore {
         "Sandbox network access policy changed; persistent kernel and shell memory was lost",
         current?.executeGrantScope,
         access,
+        epochDirectoryMounts(current ?? {}),
       );
       this.catalog.permissionEpochs.push(epoch);
       session.permissionEpochId = epoch.id;
@@ -8060,18 +8063,84 @@ export class SessionStore {
     executeGrantScope?: PermissionGrantScope,
   ): Promise<PermissionEpoch> {
     const session = this.assertSessionWritable(sessionId);
+    const current = this.getPermissionEpoch(session.permissionEpochId);
     const epoch = createPermissionEpoch(
       sessionId,
       reason,
       memoryLostReason,
       executeGrantScope,
       this.currentSandboxNetworkAccess(),
+      epochDirectoryMounts(current ?? {}),
     );
     this.catalog.permissionEpochs.push(epoch);
     session.permissionEpochId = epoch.id;
     session.updatedAt = epoch.createdAt;
     await this.saveCatalog();
     return epoch;
+  }
+
+  /**
+   * Add read-only host context mounts to the Session's current Permission
+   * Epoch without losing the mounts already granted there. Returns the
+   * existing epoch unchanged when every mount is already present, otherwise a
+   * fresh epoch that keeps the current execute scope and network snapshot (so
+   * the standing sandbox mounts survive a permission rotation). Mounts only
+   * ever widen through this method, never silently replace the set; later
+   * epoch rotations preserve them for the lifetime of the Session.
+   */
+  async extendSessionPermissionEpoch(
+    sessionId: string,
+    additions: readonly PermissionDirectoryMount[],
+    reason: string,
+  ): Promise<PermissionEpoch> {
+    const session = this.assertSessionWritable(sessionId);
+    const current = this.getPermissionEpoch(session.permissionEpochId);
+    if (!current) throw new Error("Permission Epoch not found");
+    const existing = epochDirectoryMounts(current);
+    const kindOf = (mount: PermissionDirectoryMount): "directory" | "file" => (mount.kind === "file" ? "file" : "directory");
+    // `/ctx/proj` and `/ctx/proj/` are the same folder; a trailing slash must
+    // not buy a second bind or escape the file-under-folder pruning below.
+    const normalizePath = (kind: "directory" | "file", path: string): string =>
+      kind === "directory" ? path.replace(/\/+$/, "") || "/" : path;
+    const keyOf = (mount: PermissionDirectoryMount): string => `${kindOf(mount)}:${normalizePath(kindOf(mount), mount.path)}`;
+    const merged = existing.map((mount) => ({
+      ...mount,
+      path: normalizePath(kindOf(mount), mount.path),
+    }));
+    const known = new Set(merged.map(keyOf));
+    for (const addition of additions) {
+      const trimmed = addition.path?.trim();
+      if (!trimmed) throw new Error("Local context mount path is malformed");
+      const kind = kindOf(addition);
+      const path = normalizePath(kind, trimmed);
+      const mount: PermissionDirectoryMount = kind === "file" ? { kind: "file", path } : { kind: "directory", path };
+      const key = keyOf(mount);
+      if (known.has(key)) continue;
+      if (merged.length >= 16) throw new Error("A Session can mount at most 16 local context items");
+      known.add(key);
+      merged.push(mount);
+    }
+    // A file inside an authorized folder needs no separate mount: the folder
+    // bind already exposes it read-only, and two binds for the same path
+    // would make the persistent-sandbox mount identity depend on redundancy.
+    const folders = merged.filter((mount) => kindOf(mount) === "directory").map((mount) => mount.path.replace(/\/$/, ""));
+    const pruned = merged.filter((mount) => kindOf(mount) !== "file"
+      || !folders.some((folder) => mount.path === folder || mount.path.startsWith(`${folder}/`)));
+    const unchanged = pruned.length === existing.length && pruned.every((mount, index) => keyOf(mount) === keyOf(existing[index]!));
+    if (unchanged) return structuredClone(current);
+    const epoch = createPermissionEpoch(
+      sessionId,
+      reason,
+      undefined,
+      current.executeGrantScope,
+      epochSandboxNetworkAccess(current),
+      pruned,
+    );
+    this.catalog.permissionEpochs.push(epoch);
+    session.permissionEpochId = epoch.id;
+    session.updatedAt = epoch.createdAt;
+    await this.saveCatalog();
+    return structuredClone(epoch);
   }
 
   listPermissionRequests(sessionId?: string): PermissionRequest[] {
@@ -8515,6 +8584,7 @@ export class SessionStore {
         memoryLostReason,
         grant?.scope,
         this.currentSandboxNetworkAccess(),
+        epochDirectoryMounts(this.getPermissionEpoch(session.permissionEpochId) ?? {}),
       );
       this.catalog.permissionEpochs.push(permissionEpoch);
       session.permissionEpochId = permissionEpoch.id;
@@ -8635,6 +8705,7 @@ export class SessionStore {
         memoryLostReason,
         undefined,
         this.currentSandboxNetworkAccess(),
+        epochDirectoryMounts(this.getPermissionEpoch(session.permissionEpochId) ?? {}),
       );
       session.approvalMode = approvalMode;
       session.permissionEpochId = permissionEpoch.id;
@@ -8690,6 +8761,7 @@ export class SessionStore {
         memoryLostReason,
         undefined,
         this.currentSandboxNetworkAccess(),
+        epochDirectoryMounts(this.getPermissionEpoch(session.permissionEpochId) ?? {}),
       );
       this.catalog.permissionEpochs.push(permissionEpoch);
       session.permissionEpochId = permissionEpoch.id;
