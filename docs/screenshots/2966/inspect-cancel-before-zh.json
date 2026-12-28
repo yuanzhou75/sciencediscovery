@@ -1,0 +1,73 @@
+{
+  "phase": "before",
+  "lang": "zh-CN",
+  "action": "Escape while Cancel/Close are disabled",
+  "pendingState": {
+    "title": "导入会话",
+    "fileCard": "calibration-observations.sdresearch7 B重新选择",
+    "closeDisabled": true,
+    "closeLabel": "关闭",
+    "closeStyle": {
+      "disabled": true,
+      "color": "rgb(140, 140, 140)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "rect": {
+        "x": 1007,
+        "y": 292.359375,
+        "width": 32,
+        "height": 32
+      }
+    },
+    "cancelText": "取消",
+    "cancelDisabled": true,
+    "cancelStyle": {
+      "disabled": true,
+      "color": "rgb(25, 25, 25)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "opacity": "0.45",
+      "cursor": "default",
+      "rect": {
+        "x": 887,
+        "y": 677.640625,
+        "width": 54,
+        "height": 38
+      }
+    },
+    "importDisabled": true,
+    "importStyle": {
+      "disabled": true,
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(25, 25, 25)",
+      "opacity": "0.45",
+      "cursor": "default",
+      "rect": {
+        "x": 951,
+        "y": 677.640625,
+        "width": 90,
+        "height": 38
+      }
+    },
+    "uploadInputDisabled": true,
+    "destinationDisabled": true,
+    "dialogText": "导入会话×恢复会话、文件和研究证据为只读快照。继续研究将创建独立的新会话。原始记录保留不变。项目归属无项目默认项目默认放入「会话」，也可以选择一个已有项目。选择文件calibration-observations.sdresearch7 B重新选择取消正在处理…"
+  },
+  "afterState": {
+    "dialogStillOpen": true,
+    "closeDisabled": true,
+    "cancelDisabled": true,
+    "errorText": ""
+  },
+  "pendingFetch": {
+    "requests": 1,
+    "aborts": 0
+  },
+  "afterFetch": {
+    "requests": 1,
+    "aborts": 0
+  },
+  "events": [
+    "request POST /api/projects/inbox-1/research-package/inspect"
+  ]
+}

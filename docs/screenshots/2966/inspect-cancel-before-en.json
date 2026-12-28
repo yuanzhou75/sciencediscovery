@@ -1,0 +1,73 @@
+{
+  "phase": "before",
+  "lang": "en",
+  "action": "Escape while Cancel/Close are disabled",
+  "pendingState": {
+    "title": "Import conversation",
+    "fileCard": "calibration-observations.sdresearch7 BChoose another",
+    "closeDisabled": true,
+    "closeLabel": "Close",
+    "closeStyle": {
+      "disabled": true,
+      "color": "rgb(140, 140, 140)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "rect": {
+        "x": 1007,
+        "y": 281.3125,
+        "width": 32,
+        "height": 32
+      }
+    },
+    "cancelText": "Cancel",
+    "cancelDisabled": true,
+    "cancelStyle": {
+      "disabled": true,
+      "color": "rgb(25, 25, 25)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "opacity": "0.45",
+      "cursor": "default",
+      "rect": {
+        "x": 857.984375,
+        "y": 688.6875,
+        "width": 74.8125,
+        "height": 38
+      }
+    },
+    "importDisabled": true,
+    "importStyle": {
+      "disabled": true,
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(25, 25, 25)",
+      "opacity": "0.45",
+      "cursor": "default",
+      "rect": {
+        "x": 942.796875,
+        "y": 688.6875,
+        "width": 98.203125,
+        "height": 38
+      }
+    },
+    "uploadInputDisabled": true,
+    "destinationDisabled": true,
+    "dialogText": "Import conversation×Restore conversation, files and evidence as a read-only snapshot. Continuing research creates an independent new session. The original record is preserved.ProjectNo project默认项目Added to Sessions by default. You may choose an existing project.Choose a filecalibration-observations.sdresearch7 BChoose anotherCancelWorking…"
+  },
+  "afterState": {
+    "dialogStillOpen": true,
+    "closeDisabled": true,
+    "cancelDisabled": true,
+    "errorText": ""
+  },
+  "pendingFetch": {
+    "requests": 1,
+    "aborts": 0
+  },
+  "afterFetch": {
+    "requests": 1,
+    "aborts": 0
+  },
+  "events": [
+    "request POST /api/projects/inbox-1/research-package/inspect"
+  ]
+}
