@@ -1,0 +1,65 @@
+{
+  "phase": "after",
+  "lang": "en",
+  "action": "click the legacy hypothesis tree card in the transcript",
+  "beforeClick": {
+    "locale": "en",
+    "activeTab": "Artifacts",
+    "legacyCardText": "Legacy hypothesis treeThis session's tree comes from an earlier version. It is readable here; the desktop cannot advance it.2 nodes",
+    "legacyCardRect": {
+      "x": 499,
+      "y": 298,
+      "width": 816,
+      "height": 64
+    },
+    "ideaPanelCount": 0
+  },
+  "afterClick": {
+    "locale": "en",
+    "tabs": [
+      "Task",
+      "Artifacts",
+      "Workspace"
+    ],
+    "activeTab": "Task",
+    "activeTabClass": "panel-group-tab is-active",
+    "taskBodyPresent": true,
+    "ideaPanelInTaskPresent": true,
+    "ideaPanelText": "Legacy hypothesis treeLegacy objective×This session's tree comes from an earlier version. It is readable here; the desktop cannot advance it.CandidatePrunedLegacy leaf node0.3ScoreLegacy root node100%",
+    "ideaPanelRect": {
+      "x": 911,
+      "y": 74,
+      "width": 511,
+      "height": 912
+    },
+    "legacyCardText": "Legacy hypothesis treeThis session's tree comes from an earlier version. It is readable here; the desktop cannot advance it.2 nodes",
+    "legacyCardRect": {
+      "x": 398,
+      "y": 343,
+      "width": 464,
+      "height": 76
+    },
+    "conversationRect": {
+      "x": 374,
+      "y": 74,
+      "width": 512,
+      "height": 763
+    },
+    "workspacePanelRect": {
+      "x": 892,
+      "y": 6,
+      "width": 548,
+      "height": 1000
+    },
+    "ideaNoticeCount": 0,
+    "alertTexts": [],
+    "bodyText": "SessionsSkillsMCPSpecialistsSettingsResearch sessionsNew sessionImport conversationSearchProjects默认项目⋯Legacy tree session12 w ago⋯SessionsNo sessions583FeedbackLegacy tree session默认项目05:30 PMChatTrajectoryCan I still open this session's hypothesis tree?ScienceDiscoveryIt comes from an earlier version and is read-only in the desktop app.⋯UsageLegacy hypothesis treeThis session's tree comes from an earlier version. It is readable here; the desktop cannot advance it.2 nodesAsk for approvalQwen MaxTaskArtifactsWorkspaceLegacy hypothesis treeLegacy objective×This session's tree comes from an earlier version. It is readable here; the desktop cannot advance it.CandidatePrunedLegacy leaf node0.3ScoreLegacy root node100%"
+  },
+  "requests": [
+    "request GET /api/sessions/session-legacy/idea-tree/research",
+    "request GET /api/sessions/session-legacy/idea-tree/graph",
+    "response 200 /api/sessions/session-legacy/idea-tree/research",
+    "response 200 /api/sessions/session-legacy/idea-tree/graph"
+  ],
+  "pageErrors": []
+}

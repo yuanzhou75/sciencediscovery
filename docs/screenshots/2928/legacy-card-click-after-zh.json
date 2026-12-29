@@ -1,0 +1,65 @@
+{
+  "phase": "after",
+  "lang": "zh-CN",
+  "action": "click the legacy hypothesis tree card in the transcript",
+  "beforeClick": {
+    "locale": "zh-CN",
+    "activeTab": "产物",
+    "legacyCardText": "旧版假设树这条会话的树来自旧版本，只提供查看，不能在桌面端继续推进。2 个节点",
+    "legacyCardRect": {
+      "x": 499,
+      "y": 298,
+      "width": 816,
+      "height": 64
+    },
+    "ideaPanelCount": 0
+  },
+  "afterClick": {
+    "locale": "zh-CN",
+    "tabs": [
+      "任务",
+      "产物",
+      "工作区"
+    ],
+    "activeTab": "任务",
+    "activeTabClass": "panel-group-tab is-active",
+    "taskBodyPresent": true,
+    "ideaPanelInTaskPresent": true,
+    "ideaPanelText": "旧版假设树旧版目标×这条会话的树来自旧版本，只提供查看，不能在桌面端继续推进。候选已被剪枝旧版叶子0.3评分旧版根节点100%",
+    "ideaPanelRect": {
+      "x": 911,
+      "y": 74,
+      "width": 511,
+      "height": 912
+    },
+    "legacyCardText": "旧版假设树这条会话的树来自旧版本，只提供查看，不能在桌面端继续推进。2 个节点",
+    "legacyCardRect": {
+      "x": 398,
+      "y": 298,
+      "width": 464,
+      "height": 76
+    },
+    "conversationRect": {
+      "x": 374,
+      "y": 74,
+      "width": 512,
+      "height": 763
+    },
+    "workspacePanelRect": {
+      "x": 892,
+      "y": 6,
+      "width": 548,
+      "height": 1000
+    },
+    "ideaNoticeCount": 0,
+    "alertTexts": [],
+    "bodyText": "会话技能MCP专家设置科研会话新建会话导入会话搜索项目默认项目⋯旧版假设树会话12周前⋯会话还没有会话信息反馈旧版假设树会话默认项目17:30对话轨迹这个会话的假设树还能打开吗？ScienceDiscovery它来自旧版本，在桌面端只读查看。⋯用量旧版假设树这条会话的树来自旧版本，只提供查看，不能在桌面端继续推进。2 个节点请求批准Qwen Max任务产物工作区旧版假设树旧版目标×这条会话的树来自旧版本，只提供查看，不能在桌面端继续推进。候选已被剪枝旧版叶子0.3评分旧版根节点100%"
+  },
+  "requests": [
+    "request GET /api/sessions/session-legacy/idea-tree/research",
+    "request GET /api/sessions/session-legacy/idea-tree/graph",
+    "response 200 /api/sessions/session-legacy/idea-tree/research",
+    "response 200 /api/sessions/session-legacy/idea-tree/graph"
+  ],
+  "pageErrors": []
+}
