@@ -1,0 +1,14 @@
+{
+  "state": "before",
+  "locale": "zh-CN",
+  "summary": {
+    "landingPresent": true,
+    "composerPresent": true,
+    "disabled": false,
+    "placeholder": "有什么需要我帮忙的…",
+    "sendDisabled": true,
+    "sendTitle": "发送",
+    "resumeText": "当前为只读快照\n\n导入证据快照 · 只读。创建独立副本后，可使用已有材料继续研究。\n\n继续聊天",
+    "continueDisabled": false
+  }
+}

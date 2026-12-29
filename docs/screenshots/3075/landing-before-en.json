@@ -1,0 +1,14 @@
+{
+  "state": "before",
+  "locale": "en",
+  "summary": {
+    "landingPresent": true,
+    "composerPresent": true,
+    "disabled": false,
+    "placeholder": "What can I help you with…",
+    "sendDisabled": true,
+    "sendTitle": "Send",
+    "resumeText": "Read-only snapshot\n\nImported evidence · Read-only. Create an independent copy to continue with the retained materials.\n\nContinue chatting",
+    "continueDisabled": false
+  }
+}
