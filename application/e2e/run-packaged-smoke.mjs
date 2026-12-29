@@ -449,6 +449,7 @@ async function run() {
     const m14Summary = opts.m14 && report ? summarizeReportTests(report) : undefined;
     const m08AuthExpected = 1;
     const m08AuthSummary = opts.m08Auth && report ? summarizeReportTests(report) : undefined;
+    const m11Summary = opts.m11Persist && report ? summarizeReportTests(report) : undefined;
     const expected = opts.m14 ? m14Expected
       : opts.m08Path ? 2 : opts.m08PathLocal ? 1 : opts.m08Auth ? m08AuthExpected : opts.m11State ? 2 : opts.m08RaceLocal ? 1
         : opts.m11Persist ? 1 : opts.drb59 || opts.gaia ? 1 : opts.biomni ? 0
@@ -462,13 +463,23 @@ async function run() {
         ? pw.status === 0 && uninstallOk && installedProcessesStopped && m08AuthSummary !== undefined
           && m08AuthSummary.total === m08AuthExpected && m08AuthSummary.failed === 0 && m08AuthSummary.flaky === 0
           && m08AuthSummary.unannotatedSkipped === 0 && m08AuthSummary.passed + m08AuthSummary.blocked === m08AuthExpected
-        : pw.status === 0 && uninstallOk && installedProcessesStopped && report?.stats?.expected === expected
-          && report.stats.unexpected === 0 && report.stats.skipped === 0 && report.stats.flaky === 0;
+        : opts.m11Persist
+          ? pw.status === 0 && uninstallOk && installedProcessesStopped && m11Summary !== undefined
+            && m11Summary.total === 1 && m11Summary.failed === 0 && m11Summary.flaky === 0
+            && m11Summary.unannotatedSkipped === 0 && m11Summary.passed + m11Summary.blocked === 1
+          : pw.status === 0 && uninstallOk && installedProcessesStopped && report?.stats?.expected === expected
+            && report.stats.unexpected === 0 && report.stats.skipped === 0 && report.stats.flaky === 0;
     const allBlocked = (opts.m14 && passed && m14Summary?.blocked === m14Expected)
-      || (opts.m08Auth && passed && m08AuthSummary?.blocked === m08AuthExpected);
+      || (opts.m08Auth && passed && m08AuthSummary?.blocked === m08AuthExpected)
+      || (opts.m11Persist && passed && m11Summary?.blocked === 1);
     const partialBlocked = (opts.m14 && passed && m14Summary.blocked > 0)
-      || (opts.m08Auth && passed && m08AuthSummary.blocked > 0);
+      || (opts.m08Auth && passed && m08AuthSummary.blocked > 0)
+      || (opts.m11Persist && passed && m11Summary.blocked > 0);
     const result = passed ? (partialBlocked ? (allBlocked ? "BLOCKED" : "PASS_WITH_BLOCKED") : "PASS") : "FAIL";
+    const caseSummary = opts.m14 ? m14Summary : opts.m08Auth ? m08AuthSummary : opts.m11Persist ? m11Summary : undefined;
+    const expectedCases = opts.m14 ? m14Expected : opts.m08Auth ? m08AuthExpected : opts.m11Persist ? 1 : undefined;
+    const blockedExitCode = opts.m11Persist ? 2 : 0;
+    const exitCode = allBlocked ? blockedExitCode : passed ? 0 : 1;
     writeSummary(resultsRoot, {
       mode: "packaged",
       platform: process.platform,
@@ -479,17 +490,17 @@ async function run() {
       uninstallOk,
       installedProcessesStopped,
       ...(opts.m08Auth ? { suite: "m08-auth", expectedCases: m08AuthExpected, caseSummary: m08AuthSummary } : {}),
-      ...(opts.m14 ? {
-        expectedCases: m14Expected,
-        caseSummary: m14Summary,
+      ...(caseSummary && !opts.m08Auth ? {
+        expectedCases,
+        caseSummary,
       } : {}),
       ...([uninstallFailure, processCleanupFailure].filter(Boolean).length
         ? { cleanupFailure: [uninstallFailure, processCleanupFailure].filter(Boolean).join("; ") }
         : {}),
       reportStats: report?.stats ?? null,
-      exitCode: passed ? 0 : 1,
+      exitCode,
     });
-    return passed ? 0 : 1;
+    return exitCode;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     primaryFailure = message;
